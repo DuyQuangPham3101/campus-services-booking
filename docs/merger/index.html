@@ -133,14 +133,6 @@
                         </div>
                     </div>
                     
-                    <div style="margin: 10px 0 6px; padding: 8px 10px; background: rgba(238, 77, 45, 0.1); border: 1px solid rgba(238, 77, 45, 0.3); border-radius: 8px; font-size: 13px;">
-                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
-                            <input type="checkbox" id="autoSaveToFinder" checked style="width:16px;height:16px;accent-color:#ee4d2d;">
-                            <span><b>Tự động lưu dải đơn vào kho tra cứu</b> khi bấm Tải ảnh / PDF</span>
-                        </label>
-                        <div id="autoSaveStatus" style="margin-top:6px;font-size:12px;color:#fbbf24;display:none;"></div>
-                    </div>
-
                     <div class="action-buttons">
                         <button id="downloadBtn" class="btn btn-primary" disabled style="margin-top: 0; width: 100%;">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -236,11 +228,8 @@
         </div>
     </div>
 
-    <!-- jsPDF + Barcode/OCR + GitHub Storage -->
+    <!-- jsPDF Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/iife/reader/index.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-    <script src="../gh_core.js"></script>
     <script src="index.js"></script>
 </body>
 </html>

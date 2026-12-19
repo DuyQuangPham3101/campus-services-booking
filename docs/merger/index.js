@@ -593,50 +593,6 @@ function updateStitchedImage() {
     }
 }
 
-function saveCanvasToFinder(fileNameBase) {
-    const autoSaveCb = document.getElementById('autoSaveToFinder');
-    const statusEl = document.getElementById('autoSaveStatus');
-    if (!autoSaveCb || !autoSaveCb.checked || imagesList.length === 0) return;
-
-    if (!window.ShopeeGH || !window.ShopeeGH.isConfigured()) {
-        if (statusEl) {
-            statusEl.style.display = 'block';
-            statusEl.style.color = '#fbbf24';
-            statusEl.textContent = 'Chưa kết nối kho GitHub. Hãy sang tab "Tra cứu đơn" để nhập Token 1 lần nhé.';
-        }
-        return;
-    }
-
-    if (statusEl) {
-        statusEl.style.display = 'block';
-        statusEl.style.color = '#fbbf24';
-        statusEl.textContent = 'Đang tự động nhận diện mã & lưu dải đơn vào kho GitHub...';
-    }
-
-    mergeCanvas.toBlob(async (blob) => {
-        if (!blob) return;
-        try {
-            const res = await window.ShopeeGH.processAndUploadImage(
-                blob,
-                `${fileNameBase}.jpg`,
-                (msg) => {
-                    if (statusEl) statusEl.textContent = msg;
-                }
-            );
-            if (statusEl) {
-                statusEl.style.color = '#4ade80';
-                statusEl.textContent = `Đã lưu lên GitHub! Nhận diện được ${res.added.length} phiếu (Tổng kho: ${res.total} phiếu).`;
-            }
-        } catch (err) {
-            if (statusEl) {
-                statusEl.style.color = '#f87171';
-                const msg = (err && err.message) ? err.message : String(err);
-                statusEl.textContent = 'Lưu vào kho tra cứu thất bại: ' + msg;
-            }
-        }
-    }, 'image/jpeg', 0.93);
-}
-
 // Tải xuống ảnh kết quả dưới dạng PNG
 function downloadMergedImage() {
     if (imagesList.length === 0) return;
@@ -657,8 +613,6 @@ function downloadMergedImage() {
     link.download = fileName;
     link.href = mergeCanvas.toDataURL('image/png');
     link.click();
-
-    saveCanvasToFinder(`don_hang_ghep_${timestamp}`);
 }
 
 // Tải xuống file PDF kết quả
@@ -716,8 +670,6 @@ function downloadMergedPdf() {
         setTimeout(() => {
             URL.revokeObjectURL(blobUrl);
         }, 100);
-
-        saveCanvasToFinder(`don_hang_ghep_${timestamp}`);
     } catch (e) {
         console.error("Lỗi khi tạo file PDF:", e);
         alert("Có lỗi xảy ra khi tạo file PDF: " + e.message);
