@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tra cứu Phiếu In Đơn Shopee</title>
+  <style>
+    :root {
+      --shopee: #ee4d2d;
+      --shopee-dark: #d73211;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--shopee);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .nav-links { display: flex; gap: 6px; align-items: center; }
+    .nav-links a, .nav-links button {
+      color: #fff;
+      border: none;
+      padding: 5px 11px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 12px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .search-box { flex: 1 1 240px; display: flex; gap: 6px; }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      background: #fff;
+      outline: none;
+    }
+    input:focus { border-color: var(--shopee); }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--shopee); color: #fff; }
+    .btn-primary:hover { background: var(--shopee-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-dark { background: #334155; color: #fff; }
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .upload-progress {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      display: none;
+    }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 720px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .card:hover { border-color: var(--shopee); }
+    .card-track { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .card-order { font-size: 14px; color: #334155; margin-bottom: 4px; }
+    .card-meta { font-size: 12px; color: var(--muted); }
+    .setup-box {
+      max-width: 460px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 22px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .setup-box h2 { margin: 0 0 8px; font-size: 18px; }
+    .setup-box p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .setup-box label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+    .modal.open { display: flex; }
+    .modal-body {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-head h2 { margin: 0; font-size: 15px; }
+    .modal-actions {
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .modal-actions .btn { padding: 8px 11px; font-size: 13px; }
+    .modal-img-wrap {
+      padding: 12px;
+      overflow: auto;
+      text-align: center;
+      background: #f1f5f9;
+      flex: 1;
+    }
+    .modal-img-wrap canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <h1>Tra cứu Phiếu Đơn Shopee</h1>
+      <div class="nav-links">
+        <a href="./" style="background:rgba(255,255,255,0.28);">Tra cứu đơn</a>
+        <a href="./merger/" style="background:rgba(0,0,0,0.18);">Ghép đơn in nhiệt</a>
+      </div>
+    </div>
+    <div class="nav-links">
+      <button onclick="openSetup()" style="background:rgba(0,0,0,0.2);">Cài đặt kho ảnh</button>
+    </div>
+  </header>
+
+  <div id="setupBox" class="setup-box">
+    <h2>Kết nối Kho Lưu Ảnh GitHub</h2>
+    <p>Chỉ cần nhập 1 lần trên mỗi máy/điện thoại. Thông tin được lưu riêng trên trình duyệt của bạn.</p>
+    <label>Kho lưu ảnh Private (Repository)</label>
+    <input id="repoInput" type="text" placeholder="DuyQuangPham3101/in-n-shopee" />
+    <label>Chìa khóa truy cập (GitHub Token)</label>
+    <input id="tokenInput" type="password" placeholder="github_pat_..." />
+    <button class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="saveSetup()">Lưu & Mở kho phiếu đơn</button>
+    <div id="setupErr" style="color:#dc2626;font-size:13px;margin-top:8px;"></div>
+  </div>
+
+  <div id="appMain" class="container" style="display:none;">
+    <div class="toolbar">
+      <div class="search-box">
+        <input id="searchInput" type="text" placeholder="Nhập Mã vận đơn (SPXVN...), Mã đơn hàng (2612...)..." oninput="renderList()" />
+        <button class="btn btn-secondary" onclick="clearSearch()">Xóa</button>
+      </div>
+      <label class="btn btn-primary" for="fileInput">+ Tải ảnh phiếu đơn</label>
+      <input id="fileInput" type="file" accept="image/*" multiple style="display:none" onchange="uploadFiles(this.files)" />
+    </div>
+
+    <div id="uploadBox" class="upload-progress"></div>
+
+    <div class="status-row">
+      <span id="countText">Đang tải từ GitHub...</span>
+      <button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="refreshIndex()">Làm mới</button>
+    </div>
+
+    <div id="resultsGrid" class="grid"></div>
+  </div>
+
+  <div id="previewModal" class="modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-body">
+      <div class="modal-head">
+        <h2 id="modalTitle">Phiếu in đơn</h2>
+        <button class="btn btn-secondary" style="padding:6px 10px" onclick="closeModal()">Đóng</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="copyText(currentItem.tracking_id, this)">Copy Mã vận đơn</button>
+        <button class="btn btn-secondary" onclick="copyText(currentItem.order_id, this)">Copy Mã đơn hàng</button>
+        <button class="btn btn-green" onclick="downloadCropped()">Tải ảnh phiếu này</button>
+        <button id="toggleFullBtn" class="btn btn-dark" onclick="toggleFull()">Xem cả ảnh gốc</button>
+      </div>
+      <div class="modal-img-wrap">
+        <div id="imgLoading" style="color:#64748b;padding:20px;">Đang tải ảnh...</div>
+        <canvas id="previewCanvas" style="display:none;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.1.0/dist/iife/reader/index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="./gh_core.js"></script>
+  <script>
+    let allRecords = [];
+    let currentItem = null;
+    let currentFullImg = null;
+    let showingFull = false;
+
+    function init() {
+      const cfg = ShopeeGH.getConfig();
+      document.getElementById("repoInput").value = cfg.repo;
+      document.getElementById("tokenInput").value = cfg.token;
+      if (!ShopeeGH.isConfigured()) {
+        document.getElementById("setupBox").style.display = "block";
+        document.getElementById("appMain").style.display = "none";
+      } else {
+        document.getElementById("setupBox").style.display = "none";
+        document.getElementById("appMain").style.display = "block";
+        refreshIndex();
+      }
+    }
+
+    function openSetup() {
+      document.getElementById("setupBox").style.display = "block";
+      document.getElementById("appMain").style.display = "none";
+    }
+
+    async function saveSetup() {
+      const repo = document.getElementById("repoInput").value.trim();
+      const token = document.getElementById("tokenInput").value.trim();
+      const errEl = document.getElementById("setupErr");
+      if (!repo || !token) {
+        errEl.textContent = "Vui lòng điền đủ tên kho và mã token.";
+        return;
+      }
+      errEl.textContent = "Đang kiểm tra kết nối...";
+      ShopeeGH.saveConfig(repo, token);
+      try {
+        await ShopeeGH.loadIndex();
+        errEl.textContent = "";
+        init();
+      } catch (e) {
+        errEl.textContent = "Kết nối thất bại: " + e.message;
+      }
+    }
+
+    async function refreshIndex() {
+      document.getElementById("countText").textContent = "Đang đồng bộ từ GitHub...";
+      try {
+        allRecords = await ShopeeGH.loadIndex();
+        renderList();
+      } catch (e) {
+        document.getElementById("countText").textContent = "Lỗi tải dữ liệu: " + e.message;
+      }
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      renderList();
+    }
+
+    function renderList() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase().replace(/\s+/g, "");
+      const matches = !q
+        ? allRecords
+        : allRecords.filter((r) => {
+            const t = (r.tracking_id || "").toLowerCase();
+            const o = (r.order_id || "").toLowerCase();
+            return t.includes(q) || o.includes(q) || (r.search_blob || "").includes(q);
+          });
+
+      document.getElementById("countText").textContent = `Hiển thị ${matches.length} / ${allRecords.length} phiếu`;
+      const grid = document.getElementById("resultsGrid");
+      grid.innerHTML = "";
+      if (matches.length === 0) {
+        grid.innerHTML = '<div style="color:#64748b;padding:20px;">Chưa có phiếu nào khớp. Hãy bấm "+ Tải ảnh phiếu đơn" hoặc sang tab "Ghép đơn in nhiệt".</div>';
+        return;
+      }
+      for (const item of matches.slice(0, 150)) {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.onclick = () => openModal(item);
+        div.innerHTML = `
+          <div class="card-track">Vận đơn: ${item.tracking_id || "(Chưa rõ)"}</div>
+          <div class="card-order">Đơn hàng: <b>${item.order_id || "(Chưa rõ)"}</b></div>
+          <div class="card-meta">Phiếu ${item.label_index}/${item.total_labels_in_image} • ${item.image_name}</div>
+        `;
+        grid.appendChild(div);
+      }
+    }
+
+    async function uploadFiles(files) {
+      if (!files || !files.length) return;
+      const box = document.getElementById("uploadBox");
+      box.style.display = "block";
+      let totalAdded = 0;
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const res = await ShopeeGH.processAndUploadImage(f, f.name, (msg) => {
+            box.textContent = `[Ảnh ${i + 1}/${files.length}] ${msg}`;
+          });
+          totalAdded += res.added.length;
+        }
+        box.textContent = `Hoàn tất! Đã lưu ${totalAdded} phiếu mới lên GitHub.`;
+        document.getElementById("fileInput").value = "";
+        await refreshIndex();
+        setTimeout(() => { box.style.display = "none"; }, 5000);
+      } catch (e) {
+        box.textContent = "Lỗi: " + e.message;
+      }
+    }
+
+    async function openModal(item) {
+      currentItem = item;
+      currentFullImg = null;
+      showingFull = false;
+      document.getElementById("modalTitle").textContent = `${item.tracking_id || ""} • ${item.order_id || ""}`;
+      document.getElementById("toggleFullBtn").textContent = "Xem cả ảnh gốc";
+      document.getElementById("imgLoading").style.display = "block";
+      document.getElementById("previewCanvas").style.display = "none";
+      document.getElementById("previewModal").classList.add("open");
+
+      try {
+        currentFullImg = await ShopeeGH.fetchImageElement(item.image_name);
+        drawPreview();
+      } catch (e) {
+        document.getElementById("imgLoading").textContent = "Lỗi tải ảnh: " + e.message;
+      }
+    }
+
+    function drawPreview() {
+      if (!currentFullImg || !currentItem) return;
+      const canvas = document.getElementById("previewCanvas");
+      const ctx = canvas.getContext("2d");
+      if (showingFull || currentItem.total_labels_in_image <= 1) {
+        canvas.width = currentFullImg.naturalWidth;
+        canvas.height = currentFullImg.naturalHeight;
+        ctx.drawImage(currentFullImg, 0, 0);
+      } else {
+        const [x1, y1, x2, y2] = currentItem.bbox;
+        canvas.width = x2 - x1;
+        canvas.height = y2 - y1;
+        ctx.drawImage(currentFullImg, x1, y1, x2 - x1, y2 - y1, 0, 0, x2 - x1, y2 - y1);
+      }
+      document.getElementById("imgLoading").style.display = "none";
+      canvas.style.display = "inline-block";
+    }
+
+    function toggleFull() {
+      showingFull = !showingFull;
+      document.getElementById("toggleFullBtn").textContent = showingFull ? "Chỉ xem phiếu này" : "Xem cả ảnh gốc";
+      drawPreview();
+    }
+
+    function downloadCropped() {
+      const canvas = document.getElementById("previewCanvas");
+      if (!canvas || !currentItem) return;
+      const link = document.createElement("a");
+      link.download = `${currentItem.tracking_id || "phieu"}_${currentItem.order_id || currentItem.label_index}.jpg`;
+      link.href = canvas.toDataURL("image/jpeg", 0.93);
+      link.click();
+    }
+
+    function closeModal() {
+      document.getElementById("previewModal").classList.remove("open");
+    }
+
+    function copyText(txt, btn) {
+      if (!txt) return;
+      navigator.clipboard.writeText(txt);
+      const old = btn.textContent;
+      btn.textContent = "Đã copy!";
+      setTimeout(() => { btn.textContent = old; }, 1200);
+    }
+
+    init();
+  </script>
+</body>
+</html>
