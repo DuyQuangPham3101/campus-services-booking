@@ -148,7 +148,7 @@
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
-      img.onerror = reject;
+      img.onerror = () => reject(new Error("Không thể giải mã file ảnh"));
       img.src = dataUrl;
     });
   }
@@ -268,28 +268,51 @@
   }
 
   async function processAndUploadImage(blob, origName, onStatus) {
+    if (onStatus) onStatus("Đang đọc ảnh...");
     const imgUrl = URL.createObjectURL(blob);
-    const img = await new Promise((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = reject;
-      el.src = imgUrl;
-    });
-    URL.revokeObjectURL(imgUrl);
+    let img;
+    try {
+      img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("Không thể đọc ảnh đã ghép"));
+        el.src = imgUrl;
+      });
+    } finally {
+      URL.revokeObjectURL(imgUrl);
+    }
 
     const canvas = document.createElement("canvas");
     canvas.width = img.naturalWidth;
     canvas.height = img.naturalHeight;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
     ctx.drawImage(img, 0, 0);
 
+    // Scan barcodes in vertical chunks (<= 2800px) so iPhone Safari doesn't run out of WASM memory
     let barcodes = [];
     if (global.ZXingWASM && global.ZXingWASM.readBarcodesFromImageData) {
-      try {
-        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        barcodes = await global.ZXingWASM.readBarcodesFromImageData(imgData);
-      } catch (e) {
-        console.warn("ZXingWASM error:", e);
+      const chunkH = 2800;
+      const overlap = 400;
+      for (let sy = 0; sy < canvas.height; sy += chunkH - overlap) {
+        const sh = Math.min(chunkH, canvas.height - sy);
+        if (sh < 50) break;
+        try {
+          if (onStatus) {
+            onStatus(`Đang quét mã vạch (${Math.min(100, Math.round(((sy + sh) / canvas.height) * 100))}%)...`);
+          }
+          const imgData = ctx.getImageData(0, sy, canvas.width, sh);
+          const found = await global.ZXingWASM.readBarcodesFromImageData(imgData);
+          for (const bc of found || []) {
+            if (bc && bc.position && bc.position.topLeft && bc.position.bottomRight) {
+              bc.position.topLeft.y += sy;
+              bc.position.bottomRight.y += sy;
+            }
+            barcodes.push(bc);
+          }
+        } catch (e) {
+          console.warn("ZXingWASM chunk error:", e);
+        }
+        if (sy + sh >= canvas.height) break;
       }
     }
 

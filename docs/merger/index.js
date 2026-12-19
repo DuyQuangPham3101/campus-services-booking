@@ -630,7 +630,8 @@ function saveCanvasToFinder(fileNameBase) {
         } catch (err) {
             if (statusEl) {
                 statusEl.style.color = '#f87171';
-                statusEl.textContent = 'Lưu vào kho tra cứu thất bại: ' + err.message;
+                const msg = (err && err.message) ? err.message : String(err);
+                statusEl.textContent = 'Lưu vào kho tra cứu thất bại: ' + msg;
             }
         }
     }, 'image/jpeg', 0.93);
