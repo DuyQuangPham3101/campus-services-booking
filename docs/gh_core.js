@@ -3,6 +3,22 @@
   const DEFAULT_REPO = "DuyQuangPham3101/in-n-shopee";
   const INDEX_FILE = "shopee_labels_index.json";
 
+  function initFromHash() {
+    const hash = window.location.hash || "";
+    if (!hash.includes("token=")) return;
+    const params = new URLSearchParams(hash.replace(/^#/, ""));
+    const token = (params.get("token") || "").trim();
+    const repo = (params.get("repo") || "").trim();
+    if (token) {
+      saveConfig(repo || DEFAULT_REPO, token);
+      try {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      } catch (_) {}
+    }
+  }
+
+  initFromHash();
+
   function getConfig() {
     return {
       repo: localStorage.getItem("shopee_gh_repo") || DEFAULT_REPO,
