@@ -210,10 +210,14 @@
       <input id="fileInput" type="file" accept="image/*" multiple style="display:none" onchange="uploadFiles(this.files)" />
     </div>
 
+    <div id="storageAlert" class="upload-progress" style="display:none;"></div>
     <div id="uploadBox" class="upload-progress"></div>
 
     <div class="status-row">
-      <span id="countText">Đang tải từ GitHub...</span>
+      <div>
+        <span id="countText">Đang tải từ GitHub...</span>
+        <span id="repoSizeText" style="margin-left:8px;font-size:12px;color:#64748b;"></span>
+      </div>
       <button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="refreshIndex()">Làm mới</button>
     </div>
 
@@ -289,10 +293,44 @@
     async function refreshIndex() {
       document.getElementById("countText").textContent = "Đang đồng bộ từ GitHub...";
       try {
-        allRecords = await ShopeeGH.loadIndex();
+        const [records, sizeMB] = await Promise.all([
+          ShopeeGH.loadIndex(),
+          ShopeeGH.getRepoSizeMB().catch(() => null),
+        ]);
+        allRecords = records;
         renderList();
+        updateStorageMeter(sizeMB);
       } catch (e) {
         document.getElementById("countText").textContent = "Lỗi tải dữ liệu: " + e.message;
+      }
+    }
+
+    function updateStorageMeter(sizeMB) {
+      const sizeEl = document.getElementById("repoSizeText");
+      const alertEl = document.getElementById("storageAlert");
+      if (sizeMB === null || sizeMB === undefined) {
+        sizeEl.textContent = "";
+        alertEl.style.display = "none";
+        return;
+      }
+      const limitMB = 1000;
+      const pct = Math.min(100, Math.round((sizeMB / limitMB) * 100));
+      sizeEl.textContent = `• Kho: ${sizeMB.toFixed(1)} / ${limitMB} MB (${pct}%)`;
+
+      if (sizeMB >= 950) {
+        alertEl.style.display = "block";
+        alertEl.style.background = "#fef2f2";
+        alertEl.style.borderColor = "#fecaca";
+        alertEl.style.color = "#b91c1c";
+        alertEl.textContent = `Cảnh báo: Kho ảnh sắp đầy (${sizeMB.toFixed(0)}/${limitMB} MB)! Hãy tạo 1 kho Private mới trên GitHub và đổi tên kho trong "Cài đặt kho ảnh".`;
+      } else if (sizeMB >= 800) {
+        alertEl.style.display = "block";
+        alertEl.style.background = "#fff7ed";
+        alertEl.style.borderColor = "#fed7aa";
+        alertEl.style.color = "#9a3412";
+        alertEl.textContent = `Lưu ý: Kho ảnh đã dùng ${sizeMB.toFixed(0)}/${limitMB} MB (${pct}%). Sắp tới bạn nên tạo thêm kho GitHub mới để lưu tiếp.`;
+      } else {
+        alertEl.style.display = "none";
       }
     }
 

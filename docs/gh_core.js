@@ -392,6 +392,16 @@
     return { added: newRecords, total: merged.length };
   }
 
+  async function getRepoSizeMB() {
+    const { repo, token } = getConfig();
+    const res = await fetch(`https://api.github.com/repos/${repo}?t=${Date.now()}`, {
+      headers: headers(token),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return typeof data.size === "number" ? data.size / 1024 : null;
+  }
+
   global.ShopeeGH = {
     DEFAULT_REPO,
     getConfig,
@@ -399,6 +409,7 @@
     clearConfig,
     isConfigured,
     loadIndex,
+    getRepoSizeMB,
     fetchImageElement,
     processAndUploadImage,
   };
