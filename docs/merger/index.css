@@ -1,18 +1,18 @@
 :root {
-    --bg-main: #0b0c10;
-    --bg-card: rgba(20, 22, 33, 0.7);
-    --bg-card-hover: rgba(26, 28, 42, 0.85);
-    --border-color: rgba(255, 255, 255, 0.08);
-    --border-active: #4f46e5;
-    --text-primary: #f3f4f6;
-    --text-secondary: #9ca3af;
-    --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-    --primary-color: #6366f1;
+    --bg-main: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-card-hover: #ffffff;
+    --border-color: #e2e8f0;
+    --border-active: #ee4d2d;
+    --text-primary: #0f172a;
+    --text-secondary: #64748b;
+    --primary-gradient: linear-gradient(135deg, #ee4d2d 0%, #f97316 100%);
+    --primary-color: #ee4d2d;
     --danger-color: #ef4444;
-    --success-color: #10b981;
-    --radius-lg: 16px;
+    --success-color: #16a34a;
+    --radius-lg: 14px;
     --radius-md: 10px;
-    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 * {
@@ -22,16 +22,12 @@
 }
 
 body {
-    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: var(--bg-main);
     color: var(--text-primary);
     min-height: 100vh;
-    padding: 2rem 1rem;
+    padding: 0;
     overflow-x: hidden;
-    background-image: 
-        radial-gradient(circle at 10% 20%, rgba(79, 70, 229, 0.15) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, rgba(124, 58, 237, 0.12) 0%, transparent 45%);
-    background-attachment: fixed;
 }
 
 .app-container {
@@ -700,3 +696,61 @@ body {
     text-align: right;
     margin-top: 0.25rem;
 }
+
+/* Shopee Light Theme Overrides */
+.shopee-topbar {
+    background: #ee4d2d;
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+.shopee-topbar h1 { margin: 0; font-size: 17px; font-weight: 700; color: #fff; }
+.shopee-nav { display: flex; gap: 6px; align-items: center; }
+.shopee-nav a {
+    color: #fff;
+    padding: 5px 11px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+.app-container { padding: 14px 12px 28px; }
+.app-header { margin-bottom: 1.25rem; }
+.card { box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06); }
+.drag-zone {
+    border: 2px dashed #cbd5e1 !important;
+    background: #f8fafc !important;
+}
+.drag-zone:hover, .drag-zone.dragover {
+    border-color: #ee4d2d !important;
+    background: #fff7ed !important;
+}
+select, input[type="text"], input[type="number"] {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1.5px solid #e2e8f0 !important;
+}
+.image-item {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+}
+.preview-container {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+}
+.modal-container {
+    background: #ffffff !important;
+    color: #0f172a !important;
+}
+.modal-header {
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+.btn-close { color: #64748b !important; }
